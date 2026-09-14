@@ -66,7 +66,6 @@ def get_final_output():
         final_output.extend(
             [
                 rules.sync_pfiles_qc_harmonised_all.output,
-                rules.sync_pfiles_qc_harmonised_all_freq.output,
                 rules.sync_bedfiles_all.output,
                 rules.sync_reports.output,
                 rules.sync_readme.output,
