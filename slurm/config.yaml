@@ -17,8 +17,8 @@ scheduler: ilp
 default-resources:
     slurm_partition: cpuq
     # slurm_account: ${USER}
-    mem_mb: attempt * 1024
-    threads: 1
+    mem_mb: 2048 + attempt * 2048
+    threads: *cores
     runtime: attempt * 5
 set-resources:
     build_snp_mapping_files:
@@ -96,7 +96,18 @@ set-resources:
     generate_stage_qc_report:
       mem_mb: 102400 + attempt * 2048
       threads: *cores
+    sync_pfiles_qc_harmonised_c:
+      runtime: attempt * 120
     sync_pfiles_qc_harmonised_all:
-      mem_mb: 1024
-      threads: 1
-      runtime: 480
+      runtime: attempt * 120
+    sync_bedfiles_c:
+      runtime: attempt * 120
+    sync_bedfiles_all:
+      runtime: attempt * 120
+    sync_reports:
+      runtime: attempt * 120
+    sync_readme:
+      runtime: attempt
+
+
+

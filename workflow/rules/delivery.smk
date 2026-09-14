@@ -34,19 +34,6 @@ rule sync_pfiles_qc_harmonised_all:
         rsync -rlptoDvz --chmod "D755,F644" {input.psam_a} {params.folder} """
 
 
-rule sync_pfiles_qc_harmonised_all_freq:
-    input:
-        afreq=rules.freq_qc_harmonised_pgen.output.afreq,
-    output:
-        touch(dest_path("pgen/.qc_harmonised_all_freq_delivery.done")),
-    params:
-        folder=dest_path("pgen/qc_harmonised/"),
-    resources:
-        runtime=lambda wc, attempt: attempt * 120,
-    shell:
-        """mkdir -p {params.folder} && \
-        rsync -rlptoDvz --chmod "D755,F644" {input.afreq} {params.folder} """
-
 
 rule sync_bedfiles_c:
     input:
