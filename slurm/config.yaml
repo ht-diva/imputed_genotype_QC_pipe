@@ -99,11 +99,11 @@ set-resources:
     sync_pfiles_qc_harmonised_c:
       runtime: attempt * 120
     sync_pfiles_qc_harmonised_all:
-      runtime: attempt * 120
+      runtime: attempt * 360
     sync_bedfiles_c:
       runtime: attempt * 120
     sync_bedfiles_all:
-      runtime: attempt * 120
+      runtime: attempt * 360
     sync_reports:
       runtime: attempt * 120
     sync_readme:
