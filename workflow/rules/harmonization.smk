@@ -19,11 +19,44 @@ rule build_snp_mapping_files:
         config_file=config.get("config_file_path"),
         output_path=ws_path("snp_mapping/{chrom}/"),
     shell:
-        "gwaspipe "
-        "-f plink_pvar "
-        "-i {input} "
-        "-c {params.config_file} "
-        "-o {params.output_path}"
+        r"""
+        source_pvar={input:q}
+        output_dir={params.output_path:q}
+        mkdir -p -- "$output_dir"
+        tmp_dir=$(mktemp -d "${{output_dir%/}}/.gwaspipe-input.XXXXXX")
+        trap 'rm -rf -- "$tmp_dir"' EXIT
+
+        # gwaspipe derives the chromosome output name from the input basename.
+        mapping_pvar="$tmp_dir/$(basename -- "$source_pvar")"
+        # Read the real PVAR header and omit the VCF-style INFO annotations.
+        if ! awk -F '\t' '
+            BEGIN {{ OFS = FS }}
+            /^##/ || /^[[:space:]]*$/ {{ next }}
+            !header {{
+                if ($1 != "#CHROM" || $2 != "POS" || $3 != "ID" ||
+                    $4 != "REF" || $5 != "ALT") exit 1
+                header = 1
+                print $1, $2, $3, $4, $5
+                next
+            }}
+            NF < 5 {{ exit 1 }}
+            {{ print $1, $2, $3, $4, $5; variants++ }}
+            END {{ if (!variants) exit 1 }}
+        ' "$source_pvar" > "$mapping_pvar"; then
+            echo "Invalid or empty PVAR for chromosome {wildcards.chrom}: $source_pvar" >&2
+            exit 1
+        fi
+
+        gwaspipe -f plink_pvar -i "$mapping_pvar" \
+            -c {params.config_file:q} -o "$output_dir"
+
+        for result in {output.mapping_table:q} {output.table:q}; do
+            if ! gzip -cd -- "$result" | awk 'NR > 1 && NF {{ found = 1 }} END {{ exit !found }}'; then
+                echo "Missing, corrupt or empty SNP mapping output: $result" >&2
+                exit 1
+            fi
+        done
+        """
 
 
 UPDATE_PGEN_ID_PREFIX = "pgen/qc_harmonised/{chrom}_qced_new_id"
