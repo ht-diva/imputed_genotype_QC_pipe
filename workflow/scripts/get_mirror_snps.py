@@ -1,3 +1,5 @@
+import gzip
+
 import click
 import pandas as pd
 
@@ -9,8 +11,16 @@ import pandas as pd
 def main(input_file, column, output_file):
     """Find mirror SNPIDs in a TSV file and write results to a file."""
 
-    # Read the TSV file
-    df = pd.read_csv(input_file, sep='\t', compression='infer')
+    # Skip leading PVAR metadata while preserving the #CHROM header.
+    open_input = gzip.open if input_file.endswith(".gz") else open
+    with open_input(input_file, "rt", encoding="utf-8") as handle:
+        skiprows = 0
+        for line in handle:
+            if not line.startswith("##"):
+                break
+            skiprows += 1
+        handle.seek(0)
+        df = pd.read_csv(handle, sep="\t", skiprows=skiprows)
 
     # Split SNPID into components
     split_df = df[column].str.split(':', expand=True)
