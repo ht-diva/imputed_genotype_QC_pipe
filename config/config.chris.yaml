@@ -20,7 +20,7 @@ input_validation:
 
 plink2_dict:
   mac: 10
-  export_output_fmt: "bgen-1.2"
+  export_output_fmt: "bgen-1.1"
   minimac3-r2-filter: 0.3
 
 INFO_score: "0.7"
