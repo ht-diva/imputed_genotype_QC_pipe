@@ -1,0 +1,26 @@
+run:
+  delivery: false
+  filter_problematic_snps: false
+  filter_by_imputation_quality: "info_score"
+
+workspace_path: "results_chris"
+pgen_src_path: "/scratch/laura.bondi/CHRIS_meta_genotypes/full_run_i2GQW1/chr{chrom}/results"
+pgen_template: "CHRIS_meta_chr{chrom}.pgen"
+pvar_template: "CHRIS_meta_chr{chrom}.pvar"
+dest_path: ""
+problematic_snps_path: ""
+config_file_path: "config/gwaspipe/config_snp_mapping.yml"
+
+# A null ID list skips sample selection and retains all input samples.
+sample_selection_method: 'keep'
+id_list_path: '/scratch/laura.bondi/CHRIS_meta_genotypes/full_run_i2GQW1/chr1/results/CHRIS_meta_chr1.psam'
+
+input_validation:
+  max_missing_dosage_rate: 0.0
+
+plink2_dict:
+  mac: 10
+  export_output_fmt: "bgen-1.2"
+  minimac3-r2-filter: 0.3
+
+INFO_score: "0.7"
