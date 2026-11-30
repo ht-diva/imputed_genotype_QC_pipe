@@ -1,7 +1,7 @@
 run:
   delivery: false
   filter_problematic_snps: false
-  filter_by_imputation_quality: "info_score"
+  filter_by_imputation_quality: "none"
 
 workspace_path: "results_chris"
 pgen_src_path: "/scratch/laura.bondi/CHRIS_meta_genotypes/full_run_i2GQW1/chr{chrom}/results"
